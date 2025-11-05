@@ -1,0 +1,2221 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FinanceCompta Pro - Système de Gestion Financière</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --primary-light: #8b5cf6;
+            --secondary: #06d6a0;
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --info: #3b82f6;
+            --light: #f8fafc;
+            --dark: #1e293b;
+            --gray-50: #f8fafc;
+            --gray-100: #f1f5f9;
+            --gray-200: #e2e8f0;
+            --gray-300: #cbd5e1;
+            --gray-400: #94a3b8;
+            --gray-500: #64748b;
+            --gray-600: #475569;
+            --gray-700: #334155;
+            --gray-800: #1e293b;
+            --gray-900: #0f172a;
+            
+            --border-radius: 12px;
+            --border-radius-lg: 16px;
+            --border-radius-xl: 20px;
+            --box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            --box-shadow-lg: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            --transition-slow: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: var(--gray-800);
+            line-height: 1.6;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .app-container {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Header Styles */
+        header {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 15px 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            animation: slideDown 0.5s ease-out;
+        }
+
+        @keyframes slideDown {
+            from { transform: translateY(-100%); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 1.75rem;
+            font-weight: 800;
+            color: white;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .logo i {
+            font-size: 2rem;
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.1));
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .profile-pic {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            transition: var(--transition);
+            cursor: pointer;
+        }
+
+        .profile-pic:hover {
+            transform: scale(1.1);
+            border-color: white;
+            box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.2);
+        }
+
+        .currency-selector {
+            background: rgba(255, 255, 255, 0.15);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: white;
+            padding: 8px 16px;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            font-weight: 500;
+            transition: var(--transition);
+            backdrop-filter: blur(10px);
+        }
+
+        .currency-selector:hover {
+            background: rgba(255, 255, 255, 0.25);
+        }
+
+        .currency-selector option {
+            color: var(--dark);
+        }
+
+        /* Navigation */
+        nav {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-radius: var(--border-radius-lg);
+            padding: 10px;
+            margin: 20px 0 30px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: var(--box-shadow);
+            animation: fadeInUp 0.6s ease-out 0.2s both;
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .nav-tabs {
+            display: flex;
+            list-style: none;
+            justify-content: space-around;
+        }
+
+        .nav-tabs li {
+            padding: 12px 24px;
+            cursor: pointer;
+            border-radius: var(--border-radius);
+            transition: var(--transition);
+            font-weight: 500;
+            color: white;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .nav-tabs li::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: var(--transition-slow);
+        }
+
+        .nav-tabs li:hover::before {
+            left: 100%;
+        }
+
+        .nav-tabs li.active {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .nav-tabs li:hover:not(.active) {
+            background: rgba(255, 255, 255, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .nav-tabs li i {
+            margin-right: 8px;
+            font-size: 1.1rem;
+        }
+
+        /* Main Content */
+        .content-section {
+            display: none;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            padding: 30px;
+            border-radius: var(--border-radius-xl);
+            box-shadow: var(--box-shadow-lg);
+            margin-bottom: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .content-section.active {
+            display: block;
+            animation: slideInUp 0.5s ease-out;
+        }
+
+        @keyframes slideInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid var(--gray-200);
+        }
+
+        .section-title {
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: var(--gray-800);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .section-title i {
+            color: var(--primary);
+            font-size: 1.5rem;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            font-weight: 600;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.95rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+            transition: var(--transition-slow);
+        }
+
+        .btn:hover::before {
+            left: 100%;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            color: white;
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(99, 102, 241, 0.4);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, var(--success), var(--secondary));
+            color: white;
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+        }
+
+        .btn-success:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(16, 185, 129, 0.4);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, var(--danger), #f97316);
+            color: white;
+            box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
+        }
+
+        .btn-danger:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(239, 68, 68, 0.4);
+        }
+
+        .btn-warning {
+            background: linear-gradient(135deg, var(--warning), #eab308);
+            color: white;
+            box-shadow: 0 4px 12px rgba(245, 158, 11, 0.3);
+        }
+
+        .btn-warning:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(245, 158, 11, 0.4);
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 2px solid var(--primary);
+            color: var(--primary);
+        }
+
+        .btn-outline:hover {
+            background: var(--primary);
+            color: white;
+        }
+
+        /* Table Styles */
+        .table-container {
+            border-radius: var(--border-radius);
+            overflow: hidden;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+            margin-bottom: 30px;
+            animation: fadeIn 0.6s ease-out;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+        }
+
+        th, td {
+            padding: 16px 20px;
+            text-align: left;
+            border-bottom: 1px solid var(--gray-100);
+        }
+
+        th {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            font-weight: 600;
+            position: relative;
+            overflow: hidden;
+        }
+
+        th::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: var(--transition-slow);
+        }
+
+        th:hover::after {
+            left: 100%;
+        }
+
+        tr {
+            transition: var(--transition);
+        }
+
+        tr:hover {
+            background: var(--gray-50);
+            transform: translateX(4px);
+        }
+
+        /* Form Styles */
+        .form-group {
+            margin-bottom: 20px;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--gray-700);
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 14px 16px;
+            border: 2px solid var(--gray-200);
+            border-radius: var(--border-radius);
+            font-size: 1rem;
+            transition: var(--transition);
+            background: white;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .form-row {
+            display: flex;
+            gap: 20px;
+        }
+
+        .form-row .form-group {
+            flex: 1;
+        }
+
+        /* Login & Register Styles */
+        .auth-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+        }
+
+        .auth-box {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            padding: 40px;
+            border-radius: var(--border-radius-xl);
+            box-shadow: var(--box-shadow-lg);
+            width: 100%;
+            max-width: 480px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            animation: scaleIn 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes scaleIn {
+            from { opacity: 0; transform: scale(0.9); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .auth-title {
+            text-align: center;
+            margin-bottom: 30px;
+            color: var(--gray-800);
+            font-size: 1.75rem;
+            font-weight: 700;
+        }
+
+        .profile-upload {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .profile-preview {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 4px solid var(--primary);
+            margin-bottom: 15px;
+            transition: var(--transition);
+            cursor: pointer;
+        }
+
+        .profile-preview:hover {
+            transform: scale(1.05);
+            box-shadow: 0 8px 25px rgba(99, 102, 241, 0.3);
+        }
+
+        /* Dashboard Styles */
+        .stats-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, white, var(--gray-50));
+            padding: 30px;
+            border-radius: var(--border-radius-lg);
+            box-shadow: var(--box-shadow);
+            text-align: center;
+            transition: var(--transition);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary), var(--primary-light));
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--box-shadow-lg);
+        }
+
+        .stat-card i {
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            -webkit-text-fill-color: transparent;
+        }
+
+        .stat-value {
+            font-size: 2.25rem;
+            font-weight: 800;
+            margin: 15px 0;
+            color: var(--gray-800);
+        }
+
+        .stat-label {
+            color: var(--gray-600);
+            font-size: 1rem;
+            font-weight: 500;
+        }
+
+        .chart-container {
+            background: white;
+            padding: 30px;
+            border-radius: var(--border-radius-lg);
+            box-shadow: var(--box-shadow);
+            margin-bottom: 30px;
+            transition: var(--transition);
+        }
+
+        .chart-container:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--box-shadow-lg);
+        }
+
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(5px);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: var(--border-radius-xl);
+            width: 90%;
+            max-width: 600px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: var(--box-shadow-lg);
+            animation: modalSlideIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes modalSlideIn {
+            from { opacity: 0; transform: scale(0.9) translateY(-20px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid var(--gray-200);
+        }
+
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--gray-500);
+            transition: var(--transition);
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .close-modal:hover {
+            background: var(--gray-100);
+            color: var(--danger);
+            transform: rotate(90deg);
+        }
+
+        /* Floating Elements */
+        .floating-elements {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .floating-element {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+            animation: float 20s infinite linear;
+        }
+
+        @keyframes float {
+            0% { transform: translateY(0) rotate(0deg); }
+            100% { transform: translateY(-1000px) rotate(360deg); }
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .nav-tabs {
+                flex-wrap: wrap;
+                gap: 10px;
+            }
+            
+            .nav-tabs li {
+                flex: 1;
+                min-width: 150px;
+                text-align: center;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .form-row {
+                flex-direction: column;
+                gap: 0;
+            }
+            
+            .header-content {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .user-info {
+                width: 100%;
+                justify-content: space-between;
+            }
+            
+            .stats-cards {
+                grid-template-columns: 1fr;
+            }
+            
+            .section-header {
+                flex-direction: column;
+                gap: 15px;
+                align-items: flex-start;
+            }
+            
+            .auth-box {
+                padding: 30px 20px;
+            }
+        }
+
+        /* Loading Animation */
+        .loader {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Notification */
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 16px 24px;
+            border-radius: var(--border-radius);
+            color: white;
+            font-weight: 500;
+            box-shadow: var(--box-shadow);
+            z-index: 1001;
+            transform: translateX(150%);
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .notification.show {
+            transform: translateX(0);
+        }
+
+        .notification.success {
+            background: linear-gradient(135deg, var(--success), var(--secondary));
+        }
+
+        .notification.error {
+            background: linear-gradient(135deg, var(--danger), #f97316);
+        }
+
+        /* Pulse Animation */
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(99, 102, 241, 0.4); }
+            70% { box-shadow: 0 0 0 10px rgba(99, 102, 241, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(99, 102, 241, 0); }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Floating Background Elements -->
+        <div class="floating-elements">
+            <div class="floating-element" style="width: 80px; height: 80px; top: 10%; left: 5%; animation-delay: 0s;"></div>
+            <div class="floating-element" style="width: 120px; height: 120px; top: 20%; right: 10%; animation-delay: -2s;"></div>
+            <div class="floating-element" style="width: 60px; height: 60px; bottom: 30%; left: 15%; animation-delay: -5s;"></div>
+            <div class="floating-element" style="width: 100px; height: 100px; bottom: 10%; right: 5%; animation-delay: -8s;"></div>
+        </div>
+
+        <!-- Notification System -->
+        <div id="notification" class="notification"></div>
+
+        <!-- Modals -->
+        <!-- Account Modal -->
+        <div id="accountModal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3 id="accountModalTitle">Ajouter un Compte</h3>
+                    <button class="close-modal">&times;</button>
+                </div>
+                <form id="accountForm">
+                    <input type="hidden" id="accountId">
+                    <div class="form-group">
+                        <label for="accountCode">Code Compte</label>
+                        <input type="text" id="accountCode" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="accountName">Intitulé du Compte</label>
+                        <input type="text" id="accountName" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="accountType">Type de Compte</label>
+                        <select id="accountType" required>
+                            <option value="">Sélectionnez un type</option>
+                            <option value="Actif">Actif</option>
+                            <option value="Passif">Passif</option>
+                            <option value="Produit">Produit</option>
+                            <option value="Charge">Charge</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="accountBalance">Solde Initial</label>
+                        <input type="number" id="accountBalance" step="0.01" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Enregistrer</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Budget Modal -->
+        <div id="budgetModal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3 id="budgetModalTitle">Ajouter un Budget</h3>
+                    <button class="close-modal">&times;</button>
+                </div>
+                <form id="budgetForm">
+                    <input type="hidden" id="budgetId">
+                    <div class="form-group">
+                        <label for="budgetCategory">Catégorie</label>
+                        <input type="text" id="budgetCategory" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="budgetAmount">Montant Alloué</label>
+                        <input type="number" id="budgetAmount" step="0.01" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="budgetPeriod">Période</label>
+                        <select id="budgetPeriod" required>
+                            <option value="">Sélectionnez une période</option>
+                            <option value="Mensuel">Mensuel</option>
+                            <option value="Trimestriel">Trimestriel</option>
+                            <option value="Semestriel">Semestriel</option>
+                            <option value="Annuel">Annuel</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="budgetStartDate">Date de Début</label>
+                        <input type="date" id="budgetStartDate" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="budgetEndDate">Date de Fin</label>
+                        <input type="date" id="budgetEndDate" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Enregistrer</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Expense Modal -->
+        <div id="expenseModal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3 id="expenseModalTitle">Ajouter une Dépense</h3>
+                    <button class="close-modal">&times;</button>
+                </div>
+                <form id="expenseForm">
+                    <input type="hidden" id="expenseId">
+                    <div class="form-group">
+                        <label for="expenseDate">Date</label>
+                        <input type="date" id="expenseDate" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="expenseDescription">Description</label>
+                        <input type="text" id="expenseDescription" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="expenseCategory">Catégorie</label>
+                        <input type="text" id="expenseCategory" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="expenseAmount">Montant</label>
+                        <input type="number" id="expenseAmount" step="0.01" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="expensePaymentMethod">Moyen de Paiement</label>
+                        <select id="expensePaymentMethod" required>
+                            <option value="">Sélectionnez un moyen</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="expenseNotes">Notes (optionnel)</label>
+                        <textarea id="expenseNotes" rows="3"></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Enregistrer</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Payment Method Modal -->
+        <div id="paymentMethodModal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3 id="paymentMethodModalTitle">Ajouter un Moyen de Paiement</h3>
+                    <button class="close-modal">&times;</button>
+                </div>
+                <form id="paymentMethodForm">
+                    <input type="hidden" id="paymentMethodId">
+                    <div class="form-group">
+                        <label for="paymentMethodName">Nom</label>
+                        <input type="text" id="paymentMethodName" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="paymentMethodType">Type</label>
+                        <select id="paymentMethodType" required>
+                            <option value="">Sélectionnez un type</option>
+                            <option value="Carte Bancaire">Carte Bancaire</option>
+                            <option value="Compte Bancaire">Compte Bancaire</option>
+                            <option value="Espèces">Espèces</option>
+                            <option value="Paiement Mobile">Paiement Mobile</option>
+                            <option value="Chèque">Chèque</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="paymentMethodBalance">Solde Initial</label>
+                        <input type="number" id="paymentMethodBalance" step="0.01" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="paymentMethodDescription">Description (optionnel)</label>
+                        <textarea id="paymentMethodDescription" rows="3"></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Enregistrer</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Application principale (cachée initialement) -->
+        <div id="mainApp" style="display: none;">
+            <header>
+                <div class="container">
+                    <div class="header-content">
+                        <div class="logo">
+                            <i class="fas fa-chart-line"></i>
+                            <span>FinanceCompta Pro</span>
+                        </div>
+                        <div class="user-info">
+                            <select class="currency-selector" id="currencySelector">
+                                <option value="MGA">Ariary (MGA)</option>
+                                <option value="EUR">Euro (EUR)</option>
+                                <option value="USD">Dollar (USD)</option>
+                            </select>
+                            <img src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=100&q=80" alt="Photo de profil" class="profile-pic" id="profilePic">
+                            <span id="userName" style="color: white;">Utilisateur</span>
+                            <button class="btn btn-danger" id="logoutBtn"><i class="fas fa-sign-out-alt"></i> Déconnexion</button>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <div class="container">
+                <nav>
+                    <ul class="nav-tabs">
+                        <li class="active" data-target="dashboard"><i class="fas fa-tachometer-alt"></i> Tableau de Bord</li>
+                        <li data-target="plan-comptable"><i class="fas fa-book"></i> Plan Comptable</li>
+                        <li data-target="budget"><i class="fas fa-wallet"></i> Budget</li>
+                        <li data-target="depenses"><i class="fas fa-money-bill-wave"></i> Dépenses</li>
+                        <li data-target="moyens"><i class="fas fa-credit-card"></i> Moyens de Paiement</li>
+                        <li data-target="import-export"><i class="fas fa-file-export"></i> Import/Export</li>
+                        <li data-target="profile"><i class="fas fa-user-cog"></i> Profil</li>
+                    </ul>
+                </nav>
+
+                <!-- Tableau de Bord -->
+                <section id="dashboard" class="content-section active">
+                    <div class="section-header">
+                        <h2 class="section-title"><i class="fas fa-tachometer-alt"></i> Tableau de Bord</h2>
+                        <div>
+                            <button class="btn btn-primary" id="refreshDashboard"><i class="fas fa-sync-alt"></i> Actualiser</button>
+                        </div>
+                    </div>
+
+                    <div class="stats-cards">
+                        <div class="stat-card">
+                            <i class="fas fa-wallet"></i>
+                            <div class="stat-value" id="totalBudget">0 MGA</div>
+                            <div class="stat-label">Budget Total</div>
+                        </div>
+                        <div class="stat-card">
+                            <i class="fas fa-money-bill-wave"></i>
+                            <div class="stat-value" id="totalExpenses">0 MGA</div>
+                            <div class="stat-label">Dépenses Total</div>
+                        </div>
+                        <div class="stat-card">
+                            <i class="fas fa-piggy-bank"></i>
+                            <div class="stat-value" id="remainingBudget">0 MGA</div>
+                            <div class="stat-label">Budget Restant</div>
+                        </div>
+                        <div class="stat-card">
+                            <i class="fas fa-chart-pie"></i>
+                            <div class="stat-value" id="budgetUsage">0%</div>
+                            <div class="stat-label">Utilisation du Budget</div>
+                        </div>
+                    </div>
+
+                    <div class="chart-container">
+                        <h3 style="margin-bottom: 20px; color: var(--gray-800);">Répartition des Dépenses</h3>
+                        <canvas id="expensesChart" height="100"></canvas>
+                    </div>
+
+                    <div class="chart-container">
+                        <h3 style="margin-bottom: 20px; color: var(--gray-800);">Évolution du Budget vs Dépenses</h3>
+                        <canvas id="budgetVsExpensesChart" height="100"></canvas>
+                    </div>
+                </section>
+
+                <!-- Plan Comptable -->
+                <section id="plan-comptable" class="content-section">
+                    <div class="section-header">
+                        <h2 class="section-title"><i class="fas fa-book"></i> Plan Comptable</h2>
+                        <div>
+                            <button class="btn btn-primary" id="addAccount"><i class="fas fa-plus"></i> Ajouter Compte</button>
+                            <button class="btn btn-success" id="exportPlanComptable"><i class="fas fa-file-export"></i> Exporter</button>
+                        </div>
+                    </div>
+
+                    <div class="table-container">
+                        <table id="accountsTable">
+                            <thead>
+                                <tr>
+                                    <th>Code</th>
+                                    <th>Intitulé</th>
+                                    <th>Type</th>
+                                    <th>Solde</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="accountsTableBody">
+                                <!-- Les comptes seront ajoutés dynamiquement ici -->
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- Budget -->
+                <section id="budget" class="content-section">
+                    <div class="section-header">
+                        <h2 class="section-title"><i class="fas fa-wallet"></i> Gestion des Budgets</h2>
+                        <div>
+                            <button class="btn btn-primary" id="addBudget"><i class="fas fa-plus"></i> Ajouter Budget</button>
+                            <button class="btn btn-success" id="exportBudgets"><i class="fas fa-file-export"></i> Exporter</button>
+                        </div>
+                    </div>
+
+                    <div class="table-container">
+                        <table id="budgetsTable">
+                            <thead>
+                                <tr>
+                                    <th>Catégorie</th>
+                                    <th>Montant Alloué</th>
+                                    <th>Montant Dépensé</th>
+                                    <th>Reste</th>
+                                    <th>Période</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="budgetsTableBody">
+                                <!-- Les budgets seront ajoutés dynamiquement ici -->
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- Dépenses -->
+                <section id="depenses" class="content-section">
+                    <div class="section-header">
+                        <h2 class="section-title"><i class="fas fa-money-bill-wave"></i> Gestion des Dépenses</h2>
+                        <div>
+                            <button class="btn btn-primary" id="addExpense"><i class="fas fa-plus"></i> Ajouter Dépense</button>
+                            <button class="btn btn-success" id="exportExpenses"><i class="fas fa-file-export"></i> Exporter</button>
+                        </div>
+                    </div>
+
+                    <div class="table-container">
+                        <table id="expensesTable">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Description</th>
+                                    <th>Catégorie</th>
+                                    <th>Montant</th>
+                                    <th>Moyen de Paiement</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="expensesTableBody">
+                                <!-- Les dépenses seront ajoutés dynamiquement ici -->
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- Moyens de Paiement -->
+                <section id="moyens" class="content-section">
+                    <div class="section-header">
+                        <h2 class="section-title"><i class="fas fa-credit-card"></i> Moyens de Paiement</h2>
+                        <div>
+                            <button class="btn btn-primary" id="addPaymentMethod"><i class="fas fa-plus"></i> Ajouter Moyen</button>
+                            <button class="btn btn-success" id="exportPaymentMethods"><i class="fas fa-file-export"></i> Exporter</button>
+                        </div>
+                    </div>
+
+                    <div class="table-container">
+                        <table id="paymentMethodsTable">
+                            <thead>
+                                <tr>
+                                    <th>Nom</th>
+                                    <th>Type</th>
+                                    <th>Solde Actuel</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="paymentMethodsTableBody">
+                                <!-- Les moyens de paiement seront ajoutés dynamiquement ici -->
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- Import/Export -->
+                <section id="import-export" class="content-section">
+                    <div class="section-header">
+                        <h2 class="section-title"><i class="fas fa-file-export"></i> Importation et Exportation</h2>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <h3>Exporter les données</h3>
+                            <button class="btn btn-success" id="exportCSV"><i class="fas fa-file-csv"></i> Exporter en CSV</button>
+                            <button class="btn btn-success" id="exportExcel"><i class="fas fa-file-excel"></i> Exporter en Excel</button>
+                            <button class="btn btn-danger" id="exportPDF"><i class="fas fa-file-pdf"></i> Exporter en PDF</button>
+                        </div>
+
+                        <div class="form-group">
+                            <h3>Importer des données</h3>
+                            <input type="file" id="importFile" accept=".csv,.xlsx,.xls">
+                            <button class="btn btn-primary" id="importData"><i class="fas fa-file-import"></i> Importer</button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Profil -->
+                <section id="profile" class="content-section">
+                    <div class="section-header">
+                        <h2 class="section-title"><i class="fas fa-user-cog"></i> Profil Utilisateur</h2>
+                    </div>
+
+                    <div class="profile-upload">
+                        <img src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=100&q=80" alt="Photo de profil" class="profile-preview" id="profilePreview">
+                        <input type="file" id="profileImage" accept="image/*">
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="firstName">Prénom</label>
+                            <input type="text" id="firstName" placeholder="Votre prénom">
+                        </div>
+                        <div class="form-group">
+                            <label for="lastName">Nom</label>
+                            <input type="text" id="lastName" placeholder="Votre nom">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="email">Email</label>
+                        <input type="email" id="email" placeholder="Votre email">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="currentPassword">Mot de passe actuel</label>
+                        <input type="password" id="currentPassword" placeholder="Votre mot de passe actuel">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="newPassword">Nouveau mot de passe</label>
+                        <input type="password" id="newPassword" placeholder="Nouveau mot de passe">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="confirmPassword">Confirmer le nouveau mot de passe</label>
+                        <input type="password" id="confirmPassword" placeholder="Confirmer le nouveau mot de passe">
+                    </div>
+
+                    <button class="btn btn-primary" id="saveProfile"><i class="fas fa-save"></i> Enregistrer les modifications</button>
+                </section>
+            </div>
+        </div>
+
+        <!-- Login Form -->
+        <div id="loginSection" class="auth-container">
+            <div class="auth-box">
+                <h2 class="auth-title">Connexion à FinanceCompta</h2>
+                <div class="form-group">
+                    <label for="loginEmail">Email</label>
+                    <input type="email" id="loginEmail" placeholder="Votre email">
+                </div>
+                <div class="form-group">
+                    <label for="loginPassword">Mot de passe</label>
+                    <input type="password" id="loginPassword" placeholder="Votre mot de passe">
+                </div>
+                <button class="btn btn-primary" id="loginBtn" style="width: 100%;">Se connecter</button>
+                <p style="text-align: center; margin-top: 15px;">
+                    Pas encore de compte? <a href="#" id="showRegister">S'inscrire</a>
+                </p>
+            </div>
+        </div>
+
+        <!-- Register Form -->
+        <div id="registerSection" class="auth-container" style="display: none;">
+            <div class="auth-box">
+                <h2 class="auth-title">Créer un compte</h2>
+                <div class="profile-upload">
+                    <img src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=100&q=80" alt="Photo de profil" class="profile-preview" id="registerProfilePreview">
+                    <input type="file" id="registerProfileImage" accept="image/*">
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="registerFirstName">Prénom</label>
+                        <input type="text" id="registerFirstName" placeholder="Votre prénom">
+                    </div>
+                    <div class="form-group">
+                        <label for="registerLastName">Nom</label>
+                        <input type="text" id="registerLastName" placeholder="Votre nom">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="registerEmail">Email</label>
+                    <input type="email" id="registerEmail" placeholder="Votre email">
+                </div>
+                <div class="form-group">
+                    <label for="registerPassword">Mot de passe</label>
+                    <input type="password" id="registerPassword" placeholder="Créez un mot de passe">
+                </div>
+                <div class="form-group">
+                    <label for="registerConfirmPassword">Confirmer le mot de passe</label>
+                    <input type="password" id="registerConfirmPassword" placeholder="Confirmez le mot de passe">
+                </div>
+                <button class="btn btn-primary" id="registerBtn" style="width: 100%;">S'inscrire</button>
+                <p style="text-align: center; margin-top: 15px;">
+                    Déjà un compte? <a href="#" id="showLogin">Se connecter</a>
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Base de données SQLite simulée avec localStorage
+        const DB = {
+            init: function() {
+                if (!localStorage.getItem('financeComptaDB')) {
+                    const initialDB = {
+                        users: [],
+                        accounts: [],
+                        budgets: [],
+                        expenses: [],
+                        paymentMethods: [],
+                        settings: {
+                            currency: 'MGA',
+                            exchangeRates: {
+                                MGA: 1,
+                                EUR: 0.00021,
+                                USD: 0.00023
+                            }
+                        }
+                    };
+                    localStorage.setItem('financeComptaDB', JSON.stringify(initialDB));
+                }
+                return JSON.parse(localStorage.getItem('financeComptaDB'));
+            },
+
+            save: function(data) {
+                localStorage.setItem('financeComptaDB', JSON.stringify(data));
+            },
+
+            getData: function() {
+                return JSON.parse(localStorage.getItem('financeComptaDB'));
+            }
+        };
+
+        // Fonction pour afficher les notifications
+        function showNotification(message, type = 'success') {
+            const notification = document.getElementById('notification');
+            notification.textContent = message;
+            notification.className = `notification ${type}`;
+            notification.classList.add('show');
+            
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 3000);
+        }
+
+        // Variables globales pour les graphiques
+        let expensesChart = null;
+        let budgetVsExpensesChart = null;
+
+        // Initialisation de l'application
+        document.addEventListener('DOMContentLoaded', function() {
+            const db = DB.init();
+            const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+            
+            // Vérifier si l'utilisateur est connecté
+            if (currentUser) {
+                showMainApp();
+                // Charger les données immédiatement après l'affichage
+                setTimeout(() => {
+                    loadUserData(currentUser.id);
+                }, 100);
+            } else {
+                showLogin();
+            }
+
+            // Initialiser tous les écouteurs d'événements
+            initializeEventListeners();
+        });
+
+        // Fonctions d'authentification
+        function login() {
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+            const db = DB.getData();
+
+            const user = db.users.find(u => u.email === email && u.password === password);
+            if (user) {
+                localStorage.setItem('currentUser', JSON.stringify(user));
+                showMainApp();
+                // Charger les données immédiatement après la connexion
+                setTimeout(() => {
+                    loadUserData(user.id);
+                    showNotification('Connexion réussie!', 'success');
+                }, 100);
+            } else {
+                showNotification('Email ou mot de passe incorrect!', 'error');
+            }
+        }
+
+        function register() {
+            const firstName = document.getElementById('registerFirstName').value;
+            const lastName = document.getElementById('registerLastName').value;
+            const email = document.getElementById('registerEmail').value;
+            const password = document.getElementById('registerPassword').value;
+            const confirmPassword = document.getElementById('registerConfirmPassword').value;
+            const profileImage = document.getElementById('registerProfileImage').files[0];
+
+            if (password !== confirmPassword) {
+                showNotification('Les mots de passe ne correspondent pas!', 'error');
+                return;
+            }
+
+            const db = DB.getData();
+            if (db.users.find(u => u.email === email)) {
+                showNotification('Un utilisateur avec cet email existe déjà!', 'error');
+                return;
+            }
+
+            const newUser = {
+                id: Date.now(),
+                firstName,
+                lastName,
+                email,
+                password,
+                profileImage: profileImage ? URL.createObjectURL(profileImage) : 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=100&q=80',
+                createdAt: new Date().toISOString()
+            };
+
+            db.users.push(newUser);
+            DB.save(db);
+
+            localStorage.setItem('currentUser', JSON.stringify(newUser));
+            showMainApp();
+            // Charger les données immédiatement après l'inscription
+            setTimeout(() => {
+                loadUserData(newUser.id);
+                showNotification('Compte créé avec succès!', 'success');
+            }, 100);
+        }
+
+        function logout() {
+            localStorage.removeItem('currentUser');
+            showLogin();
+            showNotification('Déconnexion réussie!', 'success');
+        }
+
+        function showLogin() {
+            document.getElementById('loginSection').style.display = 'flex';
+            document.getElementById('registerSection').style.display = 'none';
+            document.getElementById('mainApp').style.display = 'none';
+        }
+
+        function showMainApp() {
+            document.getElementById('loginSection').style.display = 'none';
+            document.getElementById('registerSection').style.display = 'none';
+            document.getElementById('mainApp').style.display = 'block';
+        }
+
+        // Initialisation des écouteurs d'événements
+        function initializeEventListeners() {
+            // Navigation
+            document.querySelectorAll('.nav-tabs li').forEach(tab => {
+                tab.addEventListener('click', function() {
+                    const target = this.getAttribute('data-target');
+                    document.querySelectorAll('.nav-tabs li').forEach(t => t.classList.remove('active'));
+                    this.classList.add('active');
+                    document.querySelectorAll('.content-section').forEach(section => {
+                        section.classList.remove('active');
+                    });
+                    document.getElementById(target).classList.add('active');
+                });
+            });
+
+            // Authentification
+            document.getElementById('loginBtn').addEventListener('click', login);
+            document.getElementById('registerBtn').addEventListener('click', register);
+            document.getElementById('logoutBtn').addEventListener('click', logout);
+            document.getElementById('showRegister').addEventListener('click', function(e) {
+                e.preventDefault();
+                document.getElementById('loginSection').style.display = 'none';
+                document.getElementById('registerSection').style.display = 'flex';
+            });
+            document.getElementById('showLogin').addEventListener('click', function(e) {
+                e.preventDefault();
+                document.getElementById('registerSection').style.display = 'none';
+                document.getElementById('loginSection').style.display = 'flex';
+            });
+
+            // Boutons d'ajout
+            document.getElementById('addAccount').addEventListener('click', () => showAccountModal());
+            document.getElementById('addBudget').addEventListener('click', () => showBudgetModal());
+            document.getElementById('addExpense').addEventListener('click', () => showExpenseModal());
+            document.getElementById('addPaymentMethod').addEventListener('click', () => showPaymentMethodModal());
+
+            // Formulaires
+            document.getElementById('accountForm').addEventListener('submit', saveAccount);
+            document.getElementById('budgetForm').addEventListener('submit', saveBudget);
+            document.getElementById('expenseForm').addEventListener('submit', saveExpense);
+            document.getElementById('paymentMethodForm').addEventListener('submit', savePaymentMethod);
+            document.getElementById('saveProfile').addEventListener('click', saveProfile);
+
+            // Fermeture des modals
+            document.querySelectorAll('.close-modal').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    this.closest('.modal').style.display = 'none';
+                });
+            });
+
+            // Devise
+            document.getElementById('currencySelector').addEventListener('change', function() {
+                const db = DB.getData();
+                db.settings.currency = this.value;
+                DB.save(db);
+                updateCurrencyDisplay();
+            });
+
+            // Tableau de bord
+            document.getElementById('refreshDashboard').addEventListener('click', refreshDashboard);
+
+            // Import/Export
+            document.getElementById('exportCSV').addEventListener('click', exportToCSV);
+            document.getElementById('exportExcel').addEventListener('click', exportToExcel);
+            document.getElementById('exportPDF').addEventListener('click', exportToPDF);
+            document.getElementById('importData').addEventListener('click', importData);
+        }
+
+        // Fonctions pour charger les données utilisateur
+        function loadUserData(userId) {
+            const db = DB.getData();
+            const user = db.users.find(u => u.id === userId);
+            
+            if (user) {
+                document.getElementById('userName').textContent = `${user.firstName} ${user.lastName}`;
+                document.getElementById('profilePic').src = user.profileImage;
+                document.getElementById('profilePreview').src = user.profileImage;
+                
+                // Remplir le formulaire de profil
+                document.getElementById('firstName').value = user.firstName;
+                document.getElementById('lastName').value = user.lastName;
+                document.getElementById('email').value = user.email;
+                
+                // Charger les données dans les différentes sections
+                loadAccounts();
+                loadBudgets();
+                loadExpenses();
+                loadPaymentMethods();
+                refreshDashboard();
+            }
+        }
+
+        // CRUD pour les comptes
+        function showAccountModal(accountId = null) {
+            const modal = document.getElementById('accountModal');
+            const form = document.getElementById('accountForm');
+            const title = document.getElementById('accountModalTitle');
+            
+            if (accountId) {
+                // Mode édition
+                title.textContent = 'Modifier le Compte';
+                const db = DB.getData();
+                const account = db.accounts.find(a => a.id === accountId);
+                if (account) {
+                    document.getElementById('accountId').value = account.id;
+                    document.getElementById('accountCode').value = account.code;
+                    document.getElementById('accountName').value = account.name;
+                    document.getElementById('accountType').value = account.type;
+                    document.getElementById('accountBalance').value = account.balance;
+                }
+            } else {
+                // Mode création
+                title.textContent = 'Ajouter un Compte';
+                form.reset();
+                document.getElementById('accountId').value = '';
+            }
+            
+            modal.style.display = 'flex';
+        }
+
+        function saveAccount(e) {
+            e.preventDefault();
+            const db = DB.getData();
+            const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+            
+            const accountId = document.getElementById('accountId').value;
+            const accountData = {
+                userId: currentUser.id,
+                code: document.getElementById('accountCode').value,
+                name: document.getElementById('accountName').value,
+                type: document.getElementById('accountType').value,
+                balance: parseFloat(document.getElementById('accountBalance').value),
+                updatedAt: new Date().toISOString()
+            };
+            
+            if (accountId) {
+                // Mise à jour
+                const accountIndex = db.accounts.findIndex(a => a.id === parseInt(accountId));
+                if (accountIndex !== -1) {
+                    db.accounts[accountIndex] = { ...db.accounts[accountIndex], ...accountData };
+                    showNotification('Compte modifié avec succès!', 'success');
+                }
+            } else {
+                // Création
+                accountData.id = Date.now();
+                accountData.createdAt = new Date().toISOString();
+                db.accounts.push(accountData);
+                showNotification('Compte créé avec succès!', 'success');
+            }
+            
+            DB.save(db);
+            loadAccounts();
+            document.getElementById('accountModal').style.display = 'none';
+        }
+
+        function deleteAccount(id) {
+            if (confirm('Êtes-vous sûr de vouloir supprimer ce compte?')) {
+                const db = DB.getData();
+                const accountIndex = db.accounts.findIndex(a => a.id === id);
+                if (accountIndex !== -1) {
+                    db.accounts.splice(accountIndex, 1);
+                    DB.save(db);
+                    loadAccounts();
+                    showNotification('Compte supprimé avec succès!', 'success');
+                }
+            }
+        }
+
+        function loadAccounts() {
+            const db = DB.getData();
+            const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+            const userAccounts = db.accounts.filter(a => a.userId === currentUser.id);
+            
+            const tbody = document.getElementById('accountsTableBody');
+            tbody.innerHTML = '';
+            
+            if (userAccounts.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" style="text-align: center; padding: 40px; color: var(--gray-500);">Aucun compte trouvé. Cliquez sur "Ajouter Compte" pour commencer.</td></tr>';
+            } else {
+                userAccounts.forEach(account => {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>${account.code}</td>
+                        <td>${account.name}</td>
+                        <td>${account.type}</td>
+                        <td>${formatCurrency(account.balance)}</td>
+                        <td>
+                            <button class="btn btn-warning" onclick="showAccountModal(${account.id})"><i class="fas fa-edit"></i></button>
+                            <button class="btn btn-danger" onclick="deleteAccount(${account.id})"><i class="fas fa-trash"></i></button>
+                        </td>
+                    `;
+                    tbody.appendChild(row);
+                });
+            }
+        }
+
+        // CRUD pour les budgets
+        function showBudgetModal(budgetId = null) {
+            const modal = document.getElementById('budgetModal');
+            const form = document.getElementById('budgetForm');
+            const title = document.getElementById('budgetModalTitle');
+            
+            if (budgetId) {
+                // Mode édition
+                title.textContent = 'Modifier le Budget';
+                const db = DB.getData();
+                const budget = db.budgets.find(b => b.id === budgetId);
+                if (budget) {
+                    document.getElementById('budgetId').value = budget.id;
+                    document.getElementById('budgetCategory').value = budget.category;
+                    document.getElementById('budgetAmount').value = budget.amount;
+                    document.getElementById('budgetPeriod').value = budget.period;
+                    document.getElementById('budgetStartDate').value = budget.startDate;
+                    document.getElementById('budgetEndDate').value = budget.endDate;
+                }
+            } else {
+                // Mode création
+                title.textContent = 'Ajouter un Budget';
+                form.reset();
+                document.getElementById('budgetId').value = '';
+                // Date par défaut
+                const today = new Date().toISOString().split('T')[0];
+                document.getElementById('budgetStartDate').value = today;
+                document.getElementById('budgetEndDate').value = today;
+            }
+            
+            modal.style.display = 'flex';
+        }
+
+        function saveBudget(e) {
+            e.preventDefault();
+            const db = DB.getData();
+            const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+            
+            const budgetId = document.getElementById('budgetId').value;
+            const budgetData = {
+                userId: currentUser.id,
+                category: document.getElementById('budgetCategory').value,
+                amount: parseFloat(document.getElementById('budgetAmount').value),
+                period: document.getElementById('budgetPeriod').value,
+                startDate: document.getElementById('budgetStartDate').value,
+                endDate: document.getElementById('budgetEndDate').value,
+                updatedAt: new Date().toISOString()
+            };
+            
+            if (budgetId) {
+                // Mise à jour
+                const budgetIndex = db.budgets.findIndex(b => b.id === parseInt(budgetId));
+                if (budgetIndex !== -1) {
+                    db.budgets[budgetIndex] = { ...db.budgets[budgetIndex], ...budgetData };
+                    showNotification('Budget modifié avec succès!', 'success');
+                }
+            } else {
+                // Création
+                budgetData.id = Date.now();
+                budgetData.createdAt = new Date().toISOString();
+                db.budgets.push(budgetData);
+                showNotification('Budget créé avec succès!', 'success');
+            }
+            
+            DB.save(db);
+            loadBudgets();
+            refreshDashboard();
+            document.getElementById('budgetModal').style.display = 'none';
+        }
+
+        function deleteBudget(id) {
+            if (confirm('Êtes-vous sûr de vouloir supprimer ce budget?')) {
+                const db = DB.getData();
+                const budgetIndex = db.budgets.findIndex(b => b.id === id);
+                if (budgetIndex !== -1) {
+                    db.budgets.splice(budgetIndex, 1);
+                    DB.save(db);
+                    loadBudgets();
+                    refreshDashboard();
+                    showNotification('Budget supprimé avec succès!', 'success');
+                }
+            }
+        }
+
+        function loadBudgets() {
+            const db = DB.getData();
+            const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+            const userBudgets = db.budgets.filter(b => b.userId === currentUser.id);
+            
+            const tbody = document.getElementById('budgetsTableBody');
+            tbody.innerHTML = '';
+            
+            if (userBudgets.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" style="text-align: center; padding: 40px; color: var(--gray-500);">Aucun budget trouvé. Cliquez sur "Ajouter Budget" pour commencer.</td></tr>';
+            } else {
+                userBudgets.forEach(budget => {
+                    // Calculer les dépenses pour cette catégorie de budget
+                    const userExpenses = db.expenses.filter(e => e.userId === currentUser.id);
+                    const spentAmount = userExpenses
+                        .filter(e => e.category === budget.category)
+                        .reduce((sum, expense) => sum + expense.amount, 0);
+                    
+                    const remaining = budget.amount - spentAmount;
+                    
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>${budget.category}</td>
+                        <td>${formatCurrency(budget.amount)}</td>
+                        <td>${formatCurrency(spentAmount)}</td>
+                        <td>${formatCurrency(remaining)}</td>
+                        <td>${budget.period}</td>
+                        <td>
+                            <button class="btn btn-warning" onclick="showBudgetModal(${budget.id})"><i class="fas fa-edit"></i></button>
+                            <button class="btn btn-danger" onclick="deleteBudget(${budget.id})"><i class="fas fa-trash"></i></button>
+                        </td>
+                    `;
+                    tbody.appendChild(row);
+                });
+            }
+        }
+
+        // CRUD pour les dépenses
+        function showExpenseModal(expenseId = null) {
+            const modal = document.getElementById('expenseModal');
+            const form = document.getElementById('expenseForm');
+            const title = document.getElementById('expenseModalTitle');
+            
+            // Charger les moyens de paiement
+            loadPaymentMethodsForExpense();
+            
+            if (expenseId) {
+                // Mode édition
+                title.textContent = 'Modifier la Dépense';
+                const db = DB.getData();
+                const expense = db.expenses.find(e => e.id === expenseId);
+                if (expense) {
+                    document.getElementById('expenseId').value = expense.id;
+                    document.getElementById('expenseDate').value = expense.date;
+                    document.getElementById('expenseDescription').value = expense.description;
+                    document.getElementById('expenseCategory').value = expense.category;
+                    document.getElementById('expenseAmount').value = expense.amount;
+                    document.getElementById('expensePaymentMethod').value = expense.paymentMethod;
+                    document.getElementById('expenseNotes').value = expense.notes || '';
+                }
+            } else {
+                // Mode création
+                title.textContent = 'Ajouter une Dépense';
+                form.reset();
+                document.getElementById('expenseId').value = '';
+                // Date par défaut
+                const today = new Date().toISOString().split('T')[0];
+                document.getElementById('expenseDate').value = today;
+            }
+            
+            modal.style.display = 'flex';
+        }
+
+        function saveExpense(e) {
+            e.preventDefault();
+            const db = DB.getData();
+            const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+            
+            const expenseId = document.getElementById('expenseId').value;
+            const expenseData = {
+                userId: currentUser.id,
+                date: document.getElementById('expenseDate').value,
+                description: document.getElementById('expenseDescription').value,
+                category: document.getElementById('expenseCategory').value,
+                amount: parseFloat(document.getElementById('expenseAmount').value),
+                paymentMethod: document.getElementById('expensePaymentMethod').value,
+                notes: document.getElementById('expenseNotes').value,
+                updatedAt: new Date().toISOString()
+            };
+            
+            if (expenseId) {
+                // Mise à jour
+                const expenseIndex = db.expenses.findIndex(e => e.id === parseInt(expenseId));
+                if (expenseIndex !== -1) {
+                    db.expenses[expenseIndex] = { ...db.expenses[expenseIndex], ...expenseData };
+                    showNotification('Dépense modifiée avec succès!', 'success');
+                }
+            } else {
+                // Création
+                expenseData.id = Date.now();
+                expenseData.createdAt = new Date().toISOString();
+                db.expenses.push(expenseData);
+                showNotification('Dépense créée avec succès!', 'success');
+            }
+            
+            DB.save(db);
+            loadExpenses();
+            refreshDashboard();
+            document.getElementById('expenseModal').style.display = 'none';
+        }
+
+        function deleteExpense(id) {
+            if (confirm('Êtes-vous sûr de vouloir supprimer cette dépense?')) {
+                const db = DB.getData();
+                const expenseIndex = db.expenses.findIndex(e => e.id === id);
+                if (expenseIndex !== -1) {
+                    db.expenses.splice(expenseIndex, 1);
+                    DB.save(db);
+                    loadExpenses();
+                    refreshDashboard();
+                    showNotification('Dépense supprimée avec succès!', 'success');
+                }
+            }
+        }
+
+        function loadExpenses() {
+            const db = DB.getData();
+            const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+            const userExpenses = db.expenses.filter(e => e.userId === currentUser.id);
+            
+            const tbody = document.getElementById('expensesTableBody');
+            tbody.innerHTML = '';
+            
+            if (userExpenses.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" style="text-align: center; padding: 40px; color: var(--gray-500);">Aucune dépense trouvée. Cliquez sur "Ajouter Dépense" pour commencer.</td></tr>';
+            } else {
+                userExpenses.forEach(expense => {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>${formatDate(expense.date)}</td>
+                        <td>${expense.description}</td>
+                        <td>${expense.category}</td>
+                        <td>${formatCurrency(expense.amount)}</td>
+                        <td>${expense.paymentMethod}</td>
+                        <td>
+                            <button class="btn btn-warning" onclick="showExpenseModal(${expense.id})"><i class="fas fa-edit"></i></button>
+                            <button class="btn btn-danger" onclick="deleteExpense(${expense.id})"><i class="fas fa-trash"></i></button>
+                        </td>
+                    `;
+                    tbody.appendChild(row);
+                });
+            }
+        }
+
+        function loadPaymentMethodsForExpense() {
+            const db = DB.getData();
+            const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+            const userPaymentMethods = db.paymentMethods.filter(pm => pm.userId === currentUser.id);
+            
+            const select = document.getElementById('expensePaymentMethod');
+            select.innerHTML = '<option value="">Sélectionnez un moyen</option>';
+            
+            userPaymentMethods.forEach(pm => {
+                const option = document.createElement('option');
+                option.value = pm.name;
+                option.textContent = pm.name;
+                select.appendChild(option);
+            });
+        }
+
+        // CRUD pour les moyens de paiement
+        function showPaymentMethodModal(paymentMethodId = null) {
+            const modal = document.getElementById('paymentMethodModal');
+            const form = document.getElementById('paymentMethodForm');
+            const title = document.getElementById('paymentMethodModalTitle');
+            
+            if (paymentMethodId) {
+                // Mode édition
+                title.textContent = 'Modifier le Moyen de Paiement';
+                const db = DB.getData();
+                const paymentMethod = db.paymentMethods.find(pm => pm.id === paymentMethodId);
+                if (paymentMethod) {
+                    document.getElementById('paymentMethodId').value = paymentMethod.id;
+                    document.getElementById('paymentMethodName').value = paymentMethod.name;
+                    document.getElementById('paymentMethodType').value = paymentMethod.type;
+                    document.getElementById('paymentMethodBalance').value = paymentMethod.balance;
+                    document.getElementById('paymentMethodDescription').value = paymentMethod.description || '';
+                }
+            } else {
+                // Mode création
+                title.textContent = 'Ajouter un Moyen de Paiement';
+                form.reset();
+                document.getElementById('paymentMethodId').value = '';
+            }
+            
+            modal.style.display = 'flex';
+        }
+
+        function savePaymentMethod(e) {
+            e.preventDefault();
+            const db = DB.getData();
+            const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+            
+            const paymentMethodId = document.getElementById('paymentMethodId').value;
+            const paymentMethodData = {
+                userId: currentUser.id,
+                name: document.getElementById('paymentMethodName').value,
+                type: document.getElementById('paymentMethodType').value,
+                balance: parseFloat(document.getElementById('paymentMethodBalance').value),
+                description: document.getElementById('paymentMethodDescription').value,
+                updatedAt: new Date().toISOString()
+            };
+            
+            if (paymentMethodId) {
+                // Mise à jour
+                const paymentMethodIndex = db.paymentMethods.findIndex(pm => pm.id === parseInt(paymentMethodId));
+                if (paymentMethodIndex !== -1) {
+                    db.paymentMethods[paymentMethodIndex] = { ...db.paymentMethods[paymentMethodIndex], ...paymentMethodData };
+                    showNotification('Moyen de paiement modifié avec succès!', 'success');
+                }
+            } else {
+                // Création
+                paymentMethodData.id = Date.now();
+                paymentMethodData.createdAt = new Date().toISOString();
+                db.paymentMethods.push(paymentMethodData);
+                showNotification('Moyen de paiement créé avec succès!', 'success');
+            }
+            
+            DB.save(db);
+            loadPaymentMethods();
+            document.getElementById('paymentMethodModal').style.display = 'none';
+        }
+
+        function deletePaymentMethod(id) {
+            if (confirm('Êtes-vous sûr de vouloir supprimer ce moyen de paiement?')) {
+                const db = DB.getData();
+                const paymentMethodIndex = db.paymentMethods.findIndex(pm => pm.id === id);
+                if (paymentMethodIndex !== -1) {
+                    db.paymentMethods.splice(paymentMethodIndex, 1);
+                    DB.save(db);
+                    loadPaymentMethods();
+                    showNotification('Moyen de paiement supprimé avec succès!', 'success');
+                }
+            }
+        }
+
+        function loadPaymentMethods() {
+            const db = DB.getData();
+            const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+            const userPaymentMethods = db.paymentMethods.filter(pm => pm.userId === currentUser.id);
+            
+            const tbody = document.getElementById('paymentMethodsTableBody');
+            tbody.innerHTML = '';
+            
+            if (userPaymentMethods.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="4" style="text-align: center; padding: 40px; color: var(--gray-500);">Aucun moyen de paiement trouvé. Cliquez sur "Ajouter Moyen" pour commencer.</td></tr>';
+            } else {
+                userPaymentMethods.forEach(paymentMethod => {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>${paymentMethod.name}</td>
+                        <td>${paymentMethod.type}</td>
+                        <td>${formatCurrency(paymentMethod.balance)}</td>
+                        <td>
+                            <button class="btn btn-warning" onclick="showPaymentMethodModal(${paymentMethod.id})"><i class="fas fa-edit"></i></button>
+                            <button class="btn btn-danger" onclick="deletePaymentMethod(${paymentMethod.id})"><i class="fas fa-trash"></i></button>
+                        </td>
+                    `;
+                    tbody.appendChild(row);
+                });
+            }
+        }
+
+        // Fonctions pour le tableau de bord
+        function refreshDashboard() {
+            const db = DB.getData();
+            const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+            
+            // Calculer les totaux
+            const userBudgets = db.budgets.filter(b => b.userId === currentUser.id);
+            const userExpenses = db.expenses.filter(e => e.userId === currentUser.id);
+            
+            const totalBudget = userBudgets.reduce((sum, budget) => sum + budget.amount, 0);
+            const totalExpenses = userExpenses.reduce((sum, expense) => sum + expense.amount, 0);
+            const remainingBudget = totalBudget - totalExpenses;
+            const budgetUsage = totalBudget > 0 ? (totalExpenses / totalBudget * 100).toFixed(2) : 0;
+            
+            // Mettre à jour l'affichage
+            document.getElementById('totalBudget').textContent = formatCurrency(totalBudget);
+            document.getElementById('totalExpenses').textContent = formatCurrency(totalExpenses);
+            document.getElementById('remainingBudget').textContent = formatCurrency(remainingBudget);
+            document.getElementById('budgetUsage').textContent = `${budgetUsage}%`;
+            
+            // Mettre à jour les graphiques
+            updateCharts(userExpenses);
+        }
+
+        function updateCharts(expenses) {
+            // Calculer la répartition des dépenses par catégorie
+            const categories = {};
+            expenses.forEach(expense => {
+                if (categories[expense.category]) {
+                    categories[expense.category] += expense.amount;
+                } else {
+                    categories[expense.category] = expense.amount;
+                }
+            });
+            
+            // Graphique de répartition des dépenses
+            const expensesChartCanvas = document.getElementById('expensesChart');
+            if (expensesChart) {
+                expensesChart.destroy();
+            }
+            
+            if (Object.keys(categories).length > 0) {
+                expensesChart = new Chart(expensesChartCanvas, {
+                    type: 'pie',
+                    data: {
+                        labels: Object.keys(categories),
+                        datasets: [{
+                            data: Object.values(categories),
+                            backgroundColor: [
+                                '#6366f1', '#8b5cf6', '#10b981', '#f59e0b', 
+                                '#ef4444', '#3b82f6', '#06d6a0', '#f97316'
+                            ]
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        plugins: {
+                            legend: {
+                                position: 'right',
+                            },
+                            title: {
+                                display: true,
+                                text: 'Répartition des Dépenses par Catégorie'
+                            }
+                        }
+                    }
+                });
+            }
+            
+            // Graphique d'évolution budget vs dépenses
+            const budgetVsExpensesChartCanvas = document.getElementById('budgetVsExpensesChart');
+            if (budgetVsExpensesChart) {
+                budgetVsExpensesChart.destroy();
+            }
+            
+            if (Object.keys(categories).length > 0) {
+                budgetVsExpensesChart = new Chart(budgetVsExpensesChartCanvas, {
+                    type: 'bar',
+                    data: {
+                        labels: Object.keys(categories),
+                        datasets: [
+                            {
+                                label: 'Budget Alloué',
+                                data: Object.keys(categories).map(cat => {
+                                    const db = DB.getData();
+                                    const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+                                    const budget = db.budgets.find(b => b.userId === currentUser.id && b.category === cat);
+                                    return budget ? budget.amount : 0;
+                                }),
+                                backgroundColor: '#6366f1'
+                            },
+                            {
+                                label: 'Dépenses Réelles',
+                                data: Object.values(categories),
+                                backgroundColor: '#ef4444'
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        plugins: {
+                            title: {
+                                display: true,
+                                text: 'Budget Alloué vs Dépenses Réelles par Catégorie'
+                            }
+                        }
+                    }
+                });
+            }
+        }
+
+        // Gestion du profil
+        function saveProfile() {
+            const db = DB.getData();
+            const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+            const userIndex = db.users.findIndex(u => u.id === currentUser.id);
+            
+            if (userIndex !== -1) {
+                db.users[userIndex].firstName = document.getElementById('firstName').value;
+                db.users[userIndex].lastName = document.getElementById('lastName').value;
+                db.users[userIndex].email = document.getElementById('email').value;
+                
+                const newPassword = document.getElementById('newPassword').value;
+                const confirmPassword = document.getElementById('confirmPassword').value;
+                
+                if (newPassword && newPassword === confirmPassword) {
+                    db.users[userIndex].password = newPassword;
+                }
+                
+                const profileImage = document.getElementById('profileImage').files[0];
+                if (profileImage) {
+                    db.users[userIndex].profileImage = URL.createObjectURL(profileImage);
+                }
+                
+                DB.save(db);
+                localStorage.setItem('currentUser', JSON.stringify(db.users[userIndex]));
+                loadUserData(currentUser.id);
+                showNotification('Profil mis à jour avec succès!', 'success');
+            }
+        }
+
+        // Fonctions pour l'import/export
+        function exportToCSV() {
+            const db = DB.getData();
+            const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+            
+            // Exporter les dépenses
+            const userExpenses = db.expenses.filter(e => e.userId === currentUser.id);
+            let csvContent = "Date,Description,Catégorie,Montant,Moyen de Paiement,Notes\n";
+            userExpenses.forEach(expense => {
+                csvContent += `"${expense.date}","${expense.description}","${expense.category}",${expense.amount},"${expense.paymentMethod}","${expense.notes || ''}"\n`;
+            });
+            
+            downloadCSV(csvContent, 'depenses.csv');
+            showNotification('Export CSV effectué avec succès!', 'success');
+        }
+
+        function exportToExcel() {
+            const db = DB.getData();
+            const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+            
+            // Préparer les données pour Excel
+            const userExpenses = db.expenses.filter(e => e.userId === currentUser.id);
+            const worksheet = XLSX.utils.json_to_sheet(userExpenses);
+            const workbook = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(workbook, worksheet, "Dépenses");
+            
+            // Générer le fichier Excel
+            XLSX.writeFile(workbook, 'depenses.xlsx');
+            showNotification('Export Excel effectué avec succès!', 'success');
+        }
+
+        function exportToPDF() {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+            
+            doc.text('Rapport Financier - FinanceCompta', 20, 20);
+            doc.text(`Généré le: ${new Date().toLocaleDateString('fr-FR')}`, 20, 30);
+            
+            const db = DB.getData();
+            const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+            const userExpenses = db.expenses.filter(e => e.userId === currentUser.id);
+            const totalExpenses = userExpenses.reduce((sum, expense) => sum + expense.amount, 0);
+            
+            doc.text(`Total des Dépenses: ${formatCurrency(totalExpenses)}`, 20, 50);
+            
+            // Sauvegarder le PDF
+            doc.save('rapport_financier.pdf');
+            showNotification('Export PDF effectué avec succès!', 'success');
+        }
+
+        function importData() {
+            const fileInput = document.getElementById('importFile');
+            if (fileInput.files.length === 0) {
+                showNotification('Veuillez sélectionner un fichier à importer', 'error');
+                return;
+            }
+            
+            const file = fileInput.files[0];
+            const reader = new FileReader();
+            
+            reader.onload = function(e) {
+                try {
+                    const data = new Uint8Array(e.target.result);
+                    const workbook = XLSX.read(data, { type: 'array' });
+                    
+                    // Traiter les données Excel
+                    const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+                    const jsonData = XLSX.utils.sheet_to_json(firstSheet);
+                    
+                    if (jsonData.length > 0) {
+                        showNotification(`Import réussi! ${jsonData.length} enregistrements chargés.`, 'success');
+                    }
+                } catch (error) {
+                    showNotification('Erreur lors de l\'import: ' + error.message, 'error');
+                }
+            };
+            
+            reader.readAsArrayBuffer(file);
+        }
+
+        // Fonctions utilitaires
+        function formatCurrency(amount) {
+            const db = DB.getData();
+            const currency = db.settings.currency;
+            const exchangeRate = db.settings.exchangeRates[currency];
+            const convertedAmount = amount * exchangeRate;
+            
+            const formatter = new Intl.NumberFormat('fr-FR', {
+                style: 'currency',
+                currency: currency,
+                minimumFractionDigits: 2
+            });
+            
+            return formatter.format(convertedAmount);
+        }
+
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            return date.toLocaleDateString('fr-FR');
+        }
+
+        function updateCurrencyDisplay() {
+            const db = DB.getData();
+            document.getElementById('currencySelector').value = db.settings.currency;
+            refreshDashboard();
+            loadAccounts();
+            loadBudgets();
+            loadExpenses();
+            loadPaymentMethods();
+        }
+
+        function downloadCSV(csvContent, filename) {
+            const encodedUri = encodeURI('data:text/csv;charset=utf-8,' + csvContent);
+            const link = document.createElement('a');
+            link.setAttribute('href', encodedUri);
+            link.setAttribute('download', filename);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        // Animation au chargement de la page
+        document.addEventListener('DOMContentLoaded', function() {
+            // Animation des cartes statistiques
+            const statCards = document.querySelectorAll('.stat-card');
+            statCards.forEach((card, index) => {
+                card.style.animationDelay = `${index * 0.1}s`;
+            });
+        });
+    </script>
+</body>
+</html>
